@@ -1,0 +1,62 @@
+<div class="chat-container">
+
+  <div class="chat-header">
+    <div class="meta">
+      <h3 class="title">{{ conversationName() }}</h3>
+      <div class="sub">Started: {{ conversationCreatedAt() | slice:0:10 }}</div>
+    </div>
+  </div>
+
+  <div class="messages" #messagesContainer>
+    @for (msg of messages(); track msg.id) {
+
+      <div class="msg" [class.user]="msg.sender === 'user'" [class.ai]="msg.sender === 'ai'">
+        @if (editingId() === msg.id) {
+          <div class="edit-box">
+            <textarea 
+              [value]="editingText()" 
+              (input)="onEditTextChange($event)" 
+              placeholder="Edit message...">
+            </textarea>
+            <div class="edit-buttons">
+              <button (click)="saveEdit(msg.id)" class="save-btn">Save</button>
+              <button (click)="cancelEdit()" class="cancel-btn">Cancel</button>
+            </div>
+          </div>
+        } @else {
+          <div class="avatar">@if (msg.sender === 'user') { U } @else { AI }</div>
+          <div class="bubble">
+            <div class="content">{{ msg.text }}</div>
+            @if (msg.sender === 'ai' && !msg.text) {
+              <span class="typing">typing...</span>
+            }
+            <div class="ts">{{ msg.createdAt | slice:11:19 }}</div>
+          </div>
+          <div class="actions">
+            @if (msg.sender === 'user') {
+              <button (click)="startEdit(msg)" class="edit-btn" title="Edit">✏️</button>
+            }
+            <button (click)="deleteMessage(msg.id)" class="delete-btn" title="Delete">🗑️</button>
+          </div>
+        }
+      </div>
+
+    }
+  </div>
+
+  <div class="input-area">
+    <input
+      type="text"
+      placeholder="Send a message..."
+      [value]="userInput()"
+      (input)="userInput.set($event.target.value)"
+      (keyup.enter)="sendMessage()"
+      [disabled]="isLoadingNow()"
+    />
+
+    <button (click)="sendMessage()" [disabled]="!userInput().trim() || isLoadingNow()">
+      {{ isLoadingNow() ? '...' : 'Send' }}
+    </button>
+  </div>
+
+</div>

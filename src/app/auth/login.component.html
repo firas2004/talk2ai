@@ -1,0 +1,45 @@
+<div class="login-wrapper">
+  <div class="login-card">
+
+    <h2>Welcome Back</h2>
+    <p class="subtitle">Login to continue</p>
+
+    <form (ngSubmit)="submit()">
+
+      <input
+        type="email"
+        placeholder="Email"
+        [value]="email()"
+        (input)="email.set($event.target.value)"
+        required
+      />
+
+      <input
+        type="password"
+        placeholder="Password"
+        [value]="password()"
+        (input)="password.set($event.target.value)"
+        required
+      />
+
+      <button type="submit" [disabled]="loading() || isBlocked()">
+        {{ loading() ? 'Checking...' : 'Login' }}
+      </button>
+
+      <div class="form-actions">
+        <a routerLink="/signup" class="btn secondary">Create an account</a>
+      </div>
+
+      <div class="back-welcome">
+        <a routerLink="/" class="link">← Return to welcome page</a>
+      </div>
+
+      <p class="error" *ngIf="error()">{{ error() }}</p>
+
+      <p class="blocked" *ngIf="isBlocked()">
+        Too many attempts. Try again in 30 seconds.
+      </p>
+
+    </form>
+  </div>
+</div>

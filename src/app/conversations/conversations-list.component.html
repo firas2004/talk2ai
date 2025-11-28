@@ -1,0 +1,41 @@
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h2>Conversations</h2>
+    <div class="header-actions">
+      <button class="new-btn" (click)="createConversation()">+ New</button>
+      <button #logoutBtn class="logout-btn" (click)="logout()">🔒 Logout</button>
+    </div>
+  </div>
+
+  <p class="total">Total: {{ filteredConversations().length }}</p>
+
+  <ul class="conv-list">
+    <li *ngFor="let c of filteredConversations()" [class.active]="isActive(c.id)">
+      <a class="conv-link" [routerLink]="['/dashboard/chat', c.id]" (click)="onConversationClick(c.id)">
+        <div class="avatar">{{ c.name?.charAt(0) }}</div>
+        <div class="meta">
+          <div class="name">{{ c.name }}</div>
+          <div class="sub">{{ c.createdAt | slice:0:10 }}</div>
+        </div>
+      </a>
+
+      <div class="tools">
+        <div *ngIf="convService.isLoading(c.id)" class="spinner" title="AI responding"></div>
+        <button class="delete" (click)="deleteConversation(c.id)">✕</button>
+      </div>
+    </li>
+  </ul>
+</div>
+
+@if (showLogoutConfirm()) {
+  <div class="logout-modal-backdrop">
+    <div class="logout-modal">
+      <h4>Confirm logout</h4>
+      <p>Are you sure you want to log out? This will clear your session and some local settings.</p>
+      <div class="modal-actions">
+        <button class="btn confirm" (click)="confirmLogout()">Yes, log out</button>
+        <button class="btn cancel" (click)="cancelLogout()">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

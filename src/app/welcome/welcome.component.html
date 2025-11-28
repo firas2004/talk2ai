@@ -1,0 +1,32 @@
+<div class="welcome-container">
+
+  <!-- Decorative Background -->
+  <div class="gradient-orb orb-1"></div>
+  <div class="gradient-orb orb-2"></div>
+
+  <div class="card">
+
+    <div class="text-zone">
+      <h1 class="title">{{ heading() }}</h1>
+
+      <p class="subtitle">
+        {{ subtitle() }}
+      </p>
+
+      <div class="cta">
+        <button class="btn primary" (click)="goSignup()">Create account</button>
+        <button class="btn secondary" (click)="goLogin()">Login</button>
+      </div>
+
+      <p class="hint">
+        Already an admin? Use <strong>admin@talk2ai.com</strong>  
+        (password: <strong>adminpass</strong>).
+      </p>
+    </div>
+
+    <div class="illustration">
+      <img src="assets/ai-robot.svg" alt="AI Illustration" />
+    </div>
+
+  </div>
+</div>

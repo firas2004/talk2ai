@@ -1,0 +1,174 @@
+<div class="admin-wrap">
+
+  <!-- HERO -->
+ <header class="hero">
+  <div class="hero-left">
+    <h1>Admin Dashboard</h1>
+    <p class="lead">Overview of conversations, messages and quick actions for administrators.</p>
+  </div>
+
+  <div class="hero-right">
+    <div class="stat">
+      <div class="num">{{ totalConversations() }}</div>
+      <div class="label">Conversations</div>
+    </div>
+
+    <div class="stat">
+      <div class="num">{{ totalMessages() }}</div>
+      <div class="label">Messages</div>
+    </div>
+  </div>
+</header>
+
+
+  <!-- PANELS -->
+  <section class="panels">
+
+    <!-- LEFT: RECENT -->
+    <aside class="panel recent" aria-labelledby="recent-title">
+      <div class="panel-head">
+        <h3 id="recent-title">Recent Conversations</h3>
+        <div class="small-hint">Last updated</div>
+      </div>
+
+      <ul class="recent-list">
+        <li *ngFor="let c of recent()" class="recent-item">
+          <div class="meta">
+            <div class="name">{{ c.name }}</div>
+            <div class="sub">Created: {{ c.createdAt | slice:0:10 }}</div>
+          </div>
+
+          <div class="actions">
+            <button class="btn small" (click)="viewConversation(c.id)">View</button>
+            <button class="btn outline small" (click)="exportConversation(c.id)">Export</button>
+          </div>
+        </li>
+      </ul>
+
+      <div class="panel-foot">
+        <span class="hint">Showing {{ recent().length }} most recent</span>
+      </div>
+    </aside>
+
+    <!-- MIDDLE: STATS + CHART -->
+    <main class="panel stats" aria-labelledby="stats-title">
+
+      <div class="stats-grid">
+        <div class="stat-card elevated">
+          <div class="num">{{ accountsTotal() }}</div>
+          <div class="label">Accounts</div>
+        </div>
+
+        <div class="stat-card elevated">
+          <div class="num">{{ totalConversations() }}</div>
+          <div class="label">Conversations</div>
+        </div>
+
+        <div class="stat-card elevated">
+          <div class="num">{{ totalMessages() }}</div>
+          <div class="label">Messages</div>
+        </div>
+
+        <div class="stat-card elevated">
+          <div class="num">{{ avgMessagesPerConversation() }}</div>
+          <div class="label">Avg msgs / convo</div>
+        </div>
+      </div>
+
+      <section class="chart-block">
+        <h3 id="stats-title">Conversations per account</h3>
+
+        <div class="chart-wrap">
+          <!-- simple responsive bar chart using inline SVG — data-driven via bindings -->
+          <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet" class="dist-chart">
+            <ng-container *ngIf="convsByAccount() as items">
+              <ng-container *ngIf="items.length; else noData">
+                <g *ngFor="let it of items; let i = index" [attr.transform]="'translate(0,' + (14 + i*18) + ')'">
+                  <text x="8" y="11" class="row-label">{{ it.label }}</text>
+                  <rect x="120" y="2" [attr.width]="round((it.count / distributionMax()) * 240)" height="12" rx="6" class="bar"></rect>
+                  <text [attr.x]="120 + round((it.count / distributionMax()) * 240) + 8" y="11" class="row-value">{{ it.count }}</text>
+                </g>
+              </ng-container>
+            </ng-container>
+            <ng-template #noData>
+              <text x="20" y="20">No data</text>
+            </ng-template>
+          </svg>
+        </div>
+      </section>
+
+      <div class="accounts-wrap">
+        <h4>Accounts</h4>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Email</th><th>Name</th><th>Joined</th><th>Admin</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let a of accounts()">
+                <td class="mono">{{ a.email }}</td>
+                <td>{{ a.name || '-' }}</td>
+                <td>{{ a.createdAt | slice:0:10 }}</td>
+                <td>{{ a.isAdmin ? 'Yes' : 'No' }}</td>
+                <td class="t-actions">
+                  <button class="btn tiny" (click)="viewAccount(a.email)">View convos</button>
+                  <button class="btn danger tiny" (click)="deleteAccount(a.email)">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div *ngIf="selectedAccount()" class="account-convos elevated">
+        <h4>Conversations for {{ selectedAccount() }}</h4>
+        <ul>
+          <li *ngFor="let c of selectedConversations()">
+            <div class="line">
+              <div class="left">{{ c.name }}</div>
+              <div class="right">
+                <span class="muted">{{ c.messages?.length || 0 }} msgs</span>
+                <button class="btn tiny" (click)="viewConversation(c.id)">Open</button>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </main>
+
+    <!-- RIGHT: ALL CONVERSATIONS TABLE -->
+    <section class="panel table" aria-labelledby="all-title">
+      <div class="panel-head">
+        <h3 id="all-title">All Conversations</h3>
+        <div class="small-hint">Manage everything</div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="fulltable">
+          <thead>
+            <tr><th>Name</th><th>Owner</th><th>Created</th><th>Messages</th><th>Last message</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of conversations()">
+              <td class="name-col">{{ c.name }}</td>
+              <td>{{ c.ownerEmail || '-' }}</td>
+              <td>{{ c.createdAt | slice:0:10 }}</td>
+              <td>{{ c.messages?.length || 0 }}</td>
+              <td class="preview">{{ (c.messages && c.messages.length) ? c.messages[c.messages.length-1].text : '-' }}</td>
+              <td class="row-actions">
+                <button class="btn tiny" (click)="viewConversation(c.id)">Open</button>
+                <button class="btn outline tiny" (click)="exportConversation(c.id)">Export</button>
+                <button class="btn danger tiny" (click)="deleteConversation(c.id)">Delete</button>
+              </td>
+            </tr>
+            <tr *ngIf="!conversations() || conversations().length === 0">
+              <td colspan="6" class="muted">No conversations yet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+  </section>
+</div>
